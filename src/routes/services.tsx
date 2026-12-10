@@ -17,6 +17,7 @@ export const Route = createFileRoute("/services")({
           "Seven ways to work together: clarity, freedom, knowledge, creative expression, movement, meditation, and reinvention.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/services" },
     ],
     links: [{ rel: "canonical", href: "/services" }],

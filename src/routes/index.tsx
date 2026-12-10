@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Section, Eyebrow, Display, Lede, LinkButton, GoldRule } from "@/components/ui/section";
 import { BookGrid } from "@/components/BookGrid";
+import { FreeEbook } from "@/components/FreeEbook";
 import { CHILDREN_BOOKS, ADULT_BOOKS } from "@/config/books";
 import heroGarden from "@/assets/hero-garden.jpg";
 import trainImg from "@/assets/train-ascension.jpg";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/")({
           "A calm, intelligent space for transformation, freedom, knowledge and growth. Book a session with Ava.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/" },
     ],
     links: [{ rel: "canonical", href: "/" }],
@@ -563,6 +565,7 @@ function Home() {
         <Lede className="text-base">
           Stories and workbooks for children, and reflective writing for adults.
         </Lede>
+        <FreeEbook />
 
         <h3 className="mt-14 text-[0.64rem] tracking-[0.28em] text-muted-foreground uppercase">
           For children

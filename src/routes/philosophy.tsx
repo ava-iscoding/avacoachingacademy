@@ -20,6 +20,7 @@ export const Route = createFileRoute("/philosophy")({
           "Freedom, knowledge, expression and stillness — the ideas that shape the work of Ava Coaching Academy.",
       },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/philosophy" },
     ],
     links: [{ rel: "canonical", href: "/philosophy" }],

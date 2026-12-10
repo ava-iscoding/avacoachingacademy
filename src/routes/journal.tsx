@@ -18,6 +18,7 @@ export const Route = createFileRoute("/journal")({
           "Writing on freedom, knowledge, creativity, meditation, spirituality and the art of becoming.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/journal" },
     ],
     links: [{ rel: "canonical", href: "/journal" }],

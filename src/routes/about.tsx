@@ -27,6 +27,7 @@ export const Route = createFileRoute("/about")({
           "The story of someone whose curiosity has crossed disciplines — and what that brings to coaching.",
       },
       { property: "og:type", content: "profile" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/about" },
     ],
     links: [{ rel: "canonical", href: "/about" }],

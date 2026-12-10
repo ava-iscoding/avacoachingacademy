@@ -21,6 +21,7 @@ export const Route = createFileRoute("/book")({
           "Choose your session and reserve a time directly in Ava's calendar.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "/book" },
     ],
     links: [{ rel: "canonical", href: "/book" }],

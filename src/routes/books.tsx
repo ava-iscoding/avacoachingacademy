@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Section, Eyebrow, Display, Lede, GoldRule, BookButton } from "@/components/ui/section";
 import { BookGrid } from "@/components/BookGrid";
+import { FreeEbook } from "@/components/FreeEbook";
 import { CHILDREN_BOOKS, ADULT_BOOKS } from "@/config/books";
 
 export const Route = createFileRoute("/books")({
@@ -10,13 +11,13 @@ export const Route = createFileRoute("/books")({
       {
         name: "description",
         content:
-          "Books by Ava Naeini for children and adults — stories, workbooks and reflections on emotion, heritage, creativity, faith and meaning.",
+          "Books by Ava Naeini for children and adults — plus What Is Freedom?, a free e-book available to download as a PDF.",
       },
       { property: "og:title", content: "Books by Ava Naeini" },
       {
         property: "og:description",
         content:
-          "Children's stories and workbooks, plus reflective writing for adults on faith, ethics and meaning.",
+          "Discover children's stories and reflective writing for adults, and download Ava Naeini's free e-book What Is Freedom?.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,6 +38,7 @@ function BooksPage() {
           what they feel, and reflective books for adults seeking meaning,
           ethics and faith in everyday life.
         </Lede>
+        <FreeEbook />
       </Section>
 
       <Section>
