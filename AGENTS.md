@@ -12,3 +12,4 @@
 - Keep podcast links and the RSS feed in `src/config/podcast.ts`; fetch the public CORS-enabled RSS in the browser for automatic episode listings without a feed service, while retaining Spotify's official player.
 - Resolve podcast artwork pointers against the stable published Lovable asset origin, not the current page origin, so external deployments can load the uploaded covers.
 - Share the free e-book announcement between Books and the homepage; prefetch its hosted PDF into a browser blob before enabling the download so external deployments download rather than navigate to the file.
+- Collect e-book requests through a validated server function into a server-only table; keep delivery status truthful until a verified sender and fixed e-book template are wired, so visitors never receive a false delivery confirmation.

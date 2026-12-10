@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpen,
   Download,
@@ -10,19 +11,16 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { ebookRequestSchema } from "@/lib/ebook-request";
+import { requestFreeEbook } from "@/lib/ebook-request.functions";
 import ebook from "@/assets/books/what-is-freedom.pdf.asset.json";
 import cover from "@/assets/books/what-is-freedom-cover.jpg.asset.json";
 
 const assetOrigin = "https://avacoachingacademy.lovable.app";
 const ebookUrl = new URL(ebook.url, assetOrigin).href;
 const coverUrl = new URL(cover.url, assetOrigin).href;
-
-const EBOOK_EMAIL = "healer@breathworkhealer.com";
-const mailtoHref = `mailto:${EBOOK_EMAIL}?subject=${encodeURIComponent(
-  "Free e-book — What Is Freedom?",
-)}&body=${encodeURIComponent(
-  "Hello Ava,\n\nI would love a free copy of your e-book What Is Freedom?.\n\nThank you.",
-)}`;
 
 const FEATURES = [
   {
@@ -33,7 +31,7 @@ const FEATURES = [
   {
     icon: BookOpen,
     title: "Prophetic religions",
-    text: "How the prophetic traditions speak of freedom and responsibility.",
+    text: "Prophetic religions are in perfect alignment with freedom and justice.",
   },
   {
     icon: Scale,
@@ -56,6 +54,32 @@ export function FreeEbook() {
   const [downloadUrl, setDownloadUrl] = useState<string>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+  const emailId = useId();
+  const submitRequest = useServerFn(requestFreeEbook);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const form = new FormData(event.currentTarget);
+    const result = ebookRequestSchema.safeParse({ email, website: form.get("website") ?? "" });
+    if (!result.success) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const response = await submitRequest({ data: result.data });
+      setSaved(response.saved);
+    } catch {
+      setError("Your request could not be saved. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -142,12 +166,43 @@ export function FreeEbook() {
               Start your journey towards true freedom today.
             </p>
             <div className="mt-6 flex justify-center">
-              <Button asChild className="h-auto min-h-11 rounded-xs bg-charcoal px-8 py-4 text-[0.7rem] uppercase tracking-[0.26em] text-ivory hover:bg-charcoal/85">
-                <a href={mailtoHref}>
-                  <Mail aria-hidden />
-                  Email a free copy
-                </a>
-              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="h-auto min-h-11 rounded-xs bg-charcoal px-8 py-4 text-[0.7rem] uppercase tracking-[0.26em] text-ivory hover:bg-charcoal/85">
+                    <Mail aria-hidden />
+                    Email a free copy
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-sm p-7">
+                  <DialogHeader>
+                    <DialogTitle className="pr-5 font-display text-3xl font-normal tracking-normal">Your free e-book</DialogTitle>
+                    <DialogDescription>What Is Freedom? by Ava Naeini</DialogDescription>
+                  </DialogHeader>
+                  {saved ? (
+                    <div role="status" className="space-y-4">
+                      <p>Your request has been saved.</p>
+                      <p className="text-sm leading-relaxed text-muted-foreground">Email delivery is not available yet. You can download your free copy now.</p>
+                      {downloadUrl && (
+                        <Button asChild className="w-full">
+                          <a href={downloadUrl} download="What-Is-Freedom.pdf"><Download aria-hidden />Download your free copy</a>
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                      <div className="space-y-2">
+                        <label htmlFor={emailId} className="text-sm">Email address</label>
+                        <Input id={emailId} type="email" name="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="h-11" />
+                      </div>
+                      <div hidden aria-hidden="true"><label>Website<Input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+                      <p className="text-sm leading-relaxed text-muted-foreground">Save your request for a free copy. Email delivery is not available yet; the PDF is available to download.</p>
+                      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+                      <Button type="submit" disabled={submitting} className="min-h-11 w-full"><Mail aria-hidden />{submitting ? "Saving…" : "Request my free copy"}</Button>
+                      <p className="text-xs leading-relaxed text-muted-foreground">Your email is saved only for this e-book request.</p>
+                    </form>
+                  )}
+                </DialogContent>
+              </Dialog>
             </div>
 
             <div className="mt-5">
