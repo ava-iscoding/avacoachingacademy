@@ -1,18 +1,13 @@
-import { useId, useState, type FormEvent } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import {
   BookOpen,
   Heart,
-  Mail,
+  Download,
   Scale,
   Sparkles,
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { ebookRequestSchema } from "@/lib/ebook-request";
-import { requestFreeEbook } from "@/lib/ebook-request.functions";
 import cover from "@/assets/books/what-is-freedom-cover.jpg.asset.json";
 import pdf from "@/assets/books/what-is-freedom.pdf.asset.json";
 
@@ -49,14 +44,8 @@ const FEATURES = [
 ];
 
 export function FreeEbook() {
-  const [email, setEmail] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
-  const emailId = useId();
-  const submitRequest = useServerFn(requestFreeEbook);
 
   async function downloadBook() {
     setDownloading(true);
@@ -76,26 +65,6 @@ export function FreeEbook() {
       setDownloadError("The download could not start. Please try again.");
     } finally {
       setDownloading(false);
-    }
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    const form = new FormData(event.currentTarget);
-    const result = ebookRequestSchema.safeParse({ email, website: form.get("website") ?? "" });
-    if (!result.success) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const response = await submitRequest({ data: result.data });
-      setSaved(response.saved);
-    } catch {
-      setError("Your request could not be saved. Please try again.");
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -157,42 +126,11 @@ export function FreeEbook() {
               Start your journey towards true freedom today.
             </p>
             <div className="mt-6 flex justify-center">
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button className="h-auto min-h-11 rounded-xs bg-charcoal px-8 py-4 text-[0.7rem] uppercase tracking-[0.26em] text-ivory hover:bg-charcoal/85">
-                    <Mail aria-hidden />
-                    Email a free copy
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-sm p-7">
-                  <DialogHeader>
-                    <DialogTitle className="pr-5 font-display text-3xl font-normal tracking-normal">Your free e-book</DialogTitle>
-                    <DialogDescription>What Is Freedom? by Ava Naeini</DialogDescription>
-                  </DialogHeader>
-                  {saved ? (
-                    <div role="status" className="space-y-4">
-                      <p>Your request has been saved.</p>
-                      <p className="text-sm leading-relaxed text-muted-foreground">Your email has been added to Ava’s contact list for this e-book. Email delivery is not available yet; no email has been sent.</p>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                      <div className="space-y-2">
-                        <label htmlFor={emailId} className="text-sm">Email address</label>
-                        <Input id={emailId} type="email" name="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="h-11" />
-                      </div>
-                      <div hidden aria-hidden="true"><label>Website<Input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-                      <p className="text-sm leading-relaxed text-muted-foreground">Leave your email for a free copy and join Ava’s contact list for this e-book. Email delivery is currently unavailable.</p>
-                      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-                      <Button type="submit" disabled={submitting} className="min-h-11 w-full"><Mail aria-hidden />{submitting ? "Saving…" : "Request my free copy"}</Button>
-                      <p className="text-xs leading-relaxed text-muted-foreground">Your email is saved only for this e-book request.</p>
-                    </form>
-                  )}
-                </DialogContent>
-              </Dialog>
+              <Button disabled={downloading} onClick={downloadBook} className="h-auto min-h-11 rounded-xs bg-charcoal px-8 py-4 text-sm text-ivory hover:bg-charcoal/85 whitespace-normal">
+                <Download aria-hidden />
+                {downloading ? "Preparing your download…" : "Download What Is Freedom"}
+              </Button>
             </div>
-            <Button variant="link" disabled={downloading} onClick={downloadBook} className="mt-3 h-auto whitespace-normal text-sm text-muted-foreground underline underline-offset-4">
-              {downloading ? "Preparing your download…" : "or download the PDF now"}
-            </Button>
             {downloadError && <p role="alert" className="mt-2 text-sm text-destructive">{downloadError}</p>}
           </div>
         </div>
