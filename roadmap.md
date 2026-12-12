@@ -8,3 +8,4 @@
 
 - [x] Remove every PDF download link from the freedom e-book section and popup.
 - [x] Save requesting email addresses to the contact list and verify the popup submission.
+- [x] Restore the PDF download option beneath the email button on Books and the homepage.

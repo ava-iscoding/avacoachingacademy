@@ -14,9 +14,11 @@ import { Input } from "@/components/ui/input";
 import { ebookRequestSchema } from "@/lib/ebook-request";
 import { requestFreeEbook } from "@/lib/ebook-request.functions";
 import cover from "@/assets/books/what-is-freedom-cover.jpg.asset.json";
+import pdf from "@/assets/books/what-is-freedom.pdf.asset.json";
 
 const assetOrigin = "https://avacoachingacademy.lovable.app";
 const coverUrl = new URL(cover.url, assetOrigin).href;
+const pdfUrl = new URL(pdf.url, assetOrigin).href;
 
 const FEATURES = [
   {
@@ -51,8 +53,31 @@ export function FreeEbook() {
   const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
   const emailId = useId();
   const submitRequest = useServerFn(requestFreeEbook);
+
+  async function downloadBook() {
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      const response = await fetch(pdfUrl);
+      if (!response.ok) throw new Error("Download unavailable");
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = "What Is Freedom.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+    } catch {
+      setDownloadError("The download could not start. Please try again.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -165,7 +190,10 @@ export function FreeEbook() {
                 </DialogContent>
               </Dialog>
             </div>
-
+            <Button variant="link" disabled={downloading} onClick={downloadBook} className="mt-3 h-auto whitespace-normal text-sm text-muted-foreground underline underline-offset-4">
+              {downloading ? "Preparing your download…" : "or download the PDF now"}
+            </Button>
+            {downloadError && <p role="alert" className="mt-2 text-sm text-destructive">{downloadError}</p>}
           </div>
         </div>
       </div>
