@@ -11,13 +11,13 @@ export const Route = createFileRoute("/books")({
       {
         name: "description",
         content:
-          "Books by Ava Naeini for children and adults — plus What Is Freedom?, a free e-book available to download as a PDF.",
+          "Books by Ava Naeini for children and adults — plus What Is Freedom?, a free e-book you can request by email.",
       },
       { property: "og:title", content: "Books by Ava Naeini" },
       {
         property: "og:description",
         content:
-          "Discover children's stories and reflective writing for adults, and download Ava Naeini's free e-book What Is Freedom?.",
+          "Discover children's stories and reflective writing for adults, and request Ava Naeini's free e-book What Is Freedom? by email.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

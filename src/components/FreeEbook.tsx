@@ -1,11 +1,9 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   BookOpen,
-  Download,
   Heart,
   Mail,
-  RefreshCw,
   Scale,
   Sparkles,
   Users,
@@ -15,11 +13,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { ebookRequestSchema } from "@/lib/ebook-request";
 import { requestFreeEbook } from "@/lib/ebook-request.functions";
-import ebook from "@/assets/books/what-is-freedom.pdf.asset.json";
 import cover from "@/assets/books/what-is-freedom-cover.jpg.asset.json";
 
 const assetOrigin = "https://avacoachingacademy.lovable.app";
-const ebookUrl = new URL(ebook.url, assetOrigin).href;
 const coverUrl = new URL(cover.url, assetOrigin).href;
 
 const FEATURES = [
@@ -51,9 +47,6 @@ const FEATURES = [
 ];
 
 export function FreeEbook() {
-  const [downloadUrl, setDownloadUrl] = useState<string>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -80,33 +73,6 @@ export function FreeEbook() {
       setSubmitting(false);
     }
   }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let objectUrl: string | undefined;
-    setFailed(false);
-    setDownloadUrl(undefined);
-
-    async function prepareDownload() {
-      try {
-        const response = await fetch(ebookUrl, { signal: controller.signal });
-        if (!response.ok) throw new Error("E-book unavailable");
-        const blob = await response.blob();
-        if (!blob.size || !blob.type.includes("pdf")) throw new Error("Invalid e-book");
-        if (controller.signal.aborted) return;
-        objectUrl = URL.createObjectURL(blob);
-        setDownloadUrl(objectUrl);
-      } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      }
-    }
-
-    void prepareDownload();
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [attempt]);
 
   return (
     <aside
@@ -181,12 +147,7 @@ export function FreeEbook() {
                   {saved ? (
                     <div role="status" className="space-y-4">
                       <p>Your request has been saved.</p>
-                      <p className="text-sm leading-relaxed text-muted-foreground">Email delivery is not available yet. You can download your free copy now.</p>
-                      {downloadUrl && (
-                        <Button asChild className="w-full">
-                          <a href={downloadUrl} download="What-Is-Freedom.pdf"><Download aria-hidden />Download your free copy</a>
-                        </Button>
-                      )}
+                      <p className="text-sm leading-relaxed text-muted-foreground">Your email has been added to Ava’s contact list for this e-book. Email delivery is not available yet; no email has been sent.</p>
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="space-y-5">
@@ -195,7 +156,7 @@ export function FreeEbook() {
                         <Input id={emailId} type="email" name="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="h-11" />
                       </div>
                       <div hidden aria-hidden="true"><label>Website<Input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-                      <p className="text-sm leading-relaxed text-muted-foreground">Save your request for a free copy. Email delivery is not available yet; the PDF is available to download.</p>
+                      <p className="text-sm leading-relaxed text-muted-foreground">Leave your email for a free copy and join Ava’s contact list for this e-book. Email delivery is currently unavailable.</p>
                       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                       <Button type="submit" disabled={submitting} className="min-h-11 w-full"><Mail aria-hidden />{submitting ? "Saving…" : "Request my free copy"}</Button>
                       <p className="text-xs leading-relaxed text-muted-foreground">Your email is saved only for this e-book request.</p>
@@ -205,35 +166,6 @@ export function FreeEbook() {
               </Dialog>
             </div>
 
-            <div className="mt-5">
-              {downloadUrl ? (
-                <a
-                  href={downloadUrl}
-                  download="What-Is-Freedom.pdf"
-                  className="inline-flex items-center gap-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                >
-                  <Download aria-hidden className="size-4" />
-                  or download the PDF now
-                </a>
-              ) : failed ? (
-                <div>
-                  <p role="status" className="mb-3 text-sm text-muted-foreground">
-                    The download is temporarily unavailable. Please try again.
-                  </p>
-                  <Button
-                    variant="outline"
-                    onClick={() => setAttempt((value) => value + 1)}
-                  >
-                    <RefreshCw aria-hidden />
-                    Try again
-                  </Button>
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Preparing your free e-book…
-                </p>
-              )}
-            </div>
           </div>
         </div>
       </div>

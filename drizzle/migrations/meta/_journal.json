@@ -8,6 +8,20 @@
       "when": 1796931682909,
       "tag": "0000_create_ebook_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797111830939,
+      "tag": "0001_save_ebook_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797111914369,
+      "tag": "0002_restrict_ebook_contact_access",
+      "breakpoints": true
     }
   ]
 }
